@@ -10,6 +10,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -193,6 +194,7 @@ func TestReportAliases_ReturnsErrorForMissingAlias(t *testing.T) {
 }
 
 func TestReportAliases_ReportsUnreadableConfigAndContinues(t *testing.T) {
+	t.Setenv(proxyEnabledVar, "1")
 	home := t.TempDir()
 	bashrc := filepath.Join(home, ".bashrc")
 	if err := os.WriteFile(bashrc, []byte(blockStart+"\nalias npm=command\n"), 0o644); err != nil {
@@ -212,5 +214,77 @@ func TestReportAliases_ReportsUnreadableConfigAndContinues(t *testing.T) {
 		if !strings.Contains(output.String(), "Alias "+name+" is not set") {
 			t.Errorf("reportAliases() output = %q, want missing status for %q", output.String(), name)
 		}
+	}
+}
+
+func TestDoctorProxyAliasVisibility(t *testing.T) {
+	tests := []struct {
+		name       string
+		proxy      string
+		alias      string
+		target     string
+		visible    string
+		wantErr    bool
+		unreadable bool
+	}{
+		{name: "unconfigured proxy aliases are optional"},
+		{name: "explicitly disabled", proxy: "0"},
+		{name: "only one enables proxy", proxy: "true"},
+		{name: "enabled requires all aliases", proxy: "1", visible: "bun bunx pn pnpm pnpx pnx uv uvx yarn", wantErr: true},
+		{name: "partial bun group", alias: "bunx", target: expectedAliasTarget("bunx"), visible: "bun bunx", wantErr: true},
+		{name: "partial pnpm group", alias: "pn", target: expectedAliasTarget("pn"), visible: "pn pnpm pnpx pnx", wantErr: true},
+		{name: "partial uv group", alias: "uvx", target: expectedAliasTarget("uvx"), visible: "uv uvx", wantErr: true},
+		{name: "configured yarn", alias: "yarn", target: expectedAliasTarget("yarn"), visible: "yarn"},
+		{name: "invalid yarn remains diagnosed", alias: "yarn", target: "yarn", visible: "yarn", wantErr: true},
+		{name: "unreadable configuration remains diagnosed", unreadable: true, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(proxyEnabledVar, tt.proxy)
+			t.Setenv(evaluationModeVar, "datadog")
+			t.Setenv("DD_API_KEY", "api-key")
+			t.Setenv("DD_APP_KEY", "app-key")
+			home := aliasVisibilityHome(t, tt.alias, tt.target)
+			if tt.unreadable {
+				if err := os.Mkdir(filepath.Join(home, ".bashrc"), 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Setenv("HOME", home)
+			var output bytes.Buffer
+			cmd := &cobra.Command{}
+			cmd.SetOut(&output)
+			if err := runDoctor(cmd, nil); (err != nil) != tt.wantErr {
+				t.Fatalf("runDoctor() error = %v, want error %v: %s", err, tt.wantErr, output.String())
+			}
+			if tt.unreadable && !strings.Contains(output.String(), "Could not read aliases from ") {
+				t.Errorf("doctor hides unreadable configuration: %s", output.String())
+			}
+			visible := strings.Fields(tt.visible)
+			for _, name := range []string{"bun", "bunx", "pn", "pnpm", "pnpx", "pnx", "uv", "uvx", "yarn"} {
+				wantVisible := slices.Contains(visible, name)
+				if strings.Contains(output.String(), "Alias "+name+" ") != wantVisible {
+					t.Errorf("doctor visibility for %s = %v, want %v: %s", name, !wantVisible, wantVisible, output.String())
+				}
+			}
+			hint := "alias npm npx pip pip3 poetry"
+			if tt.visible != "" {
+				names := append(strings.Fields("npm npx pip pip3 poetry"), visible...)
+				slices.Sort(names)
+				hint = "alias " + strings.Join(names, " ")
+			}
+			if !strings.Contains(output.String(), "`"+hint+"`") {
+				t.Errorf("doctor output does not contain matching shell hint %q: %s", hint, output.String())
+			}
+			if tt.alias != "" {
+				want := "✅ Alias " + tt.alias + " is set"
+				if tt.target != expectedAliasTarget(tt.alias) {
+					want = "❌ Alias " + tt.alias + " in "
+				}
+				if !strings.Contains(output.String(), want) {
+					t.Errorf("doctor output does not contain configured alias diagnostic %q: %s", want, output.String())
+				}
+			}
+		})
 	}
 }

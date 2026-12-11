@@ -55,6 +55,16 @@ Set SCFW_VERBOSE to enable detailed progress and diagnostic logging.`,
 		newGitHookCmd(),
 	)
 
+	// Help also renders usage through this callback, after flags are parsed.
+	// Explicitly supplied options remain visible even with proxy mode disabled.
+	usage := cmd.UsageFunc()
+	cmd.SetUsageFunc(func(target *cobra.Command) error {
+		if target == configureCmd {
+			updateConfigureFlagVisibility(target)
+		}
+		return usage(target)
+	})
+
 	return cmd
 }
 

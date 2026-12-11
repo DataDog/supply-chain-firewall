@@ -129,6 +129,8 @@ This does two things:
 
 `scfw configure` is idempotent and may be re-run at any time to change your configuration. Alias options are additive, so aliases configured by an earlier invocation remain in place unless their corresponding `--remove-alias-*` option is passed. The command manages its own clearly indicated block of your shell rc files and never touches anything else you've added.
 
+When `SCFW_PROXY_ENABLED` is not `1`, help and `scfw doctor` hide unconfigured proxy-only aliases (Bun, pnpm, uv, and Yarn). Already configured alias groups remain visible for repair or removal, and explicitly supplied alias flags remain visible in help.
+
 Available `configure` options:
 
 | Flag | Description |

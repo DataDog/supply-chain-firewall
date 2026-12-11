@@ -18,6 +18,7 @@ import (
 
 	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ddapi"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 )
 
 // withKeyringSet temporarily replaces ddapi.KeyringSet for the duration of a test.
@@ -999,6 +1000,108 @@ func resetConfigureCmd(t *testing.T) {
 			configureCmd.Flags().Lookup(name).Changed = false
 		}
 	})
+}
+
+func aliasVisibilityHome(t *testing.T, alias, target string) string {
+	t.Helper()
+	data, err := os.ReadFile("testdata/configure/alias-visibility.sh.tmpl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var line string
+	if alias != "" {
+		line = fmt.Sprintf("alias %s=%q", alias, target)
+	}
+	home := t.TempDir()
+	// Use a non-default shell file to exercise discovery across all config files.
+	if err := os.WriteFile(filepath.Join(home, ".zprofile"), []byte(strings.ReplaceAll(string(data), "{{ALIAS}}", line)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return home
+}
+
+func TestConfigureHelpProxyAliasVisibility(t *testing.T) {
+	tests := []struct {
+		name         string
+		proxy        string
+		alias        string
+		target       string
+		args         []string
+		visibleGroup string
+		wantErr      bool
+		missingHome  bool
+		unreadable   bool
+	}{
+		{name: "proxy disabled", args: []string{"configure", "--help"}},
+		{name: "proxy explicitly disabled", proxy: "0", args: []string{"configure", "--help"}},
+		{name: "only one enables proxy", proxy: "true", args: []string{"configure", "--help"}},
+		{name: "proxy enabled", proxy: "1", args: []string{"configure", "--help"}, visibleGroup: "all"},
+		{name: "help command", args: []string{"help", "configure"}},
+		{name: "missing home", args: []string{"configure", "--help"}, missingHome: true},
+		{name: "unreadable shell file", args: []string{"configure", "--help"}, unreadable: true},
+		{name: "error usage", args: []string{"configure", "--unknown-option"}, wantErr: true},
+		{name: "configured bunx", alias: "bunx", target: expectedAliasTarget("bunx"), args: []string{"configure", "--help"}, visibleGroup: "bun"},
+		{name: "configured pn", alias: "pn", target: expectedAliasTarget("pn"), args: []string{"configure", "--help"}, visibleGroup: "pnpm"},
+		{name: "configured uvx", alias: "uvx", target: expectedAliasTarget("uvx"), args: []string{"configure", "--help"}, visibleGroup: "uv"},
+		{name: "invalid yarn", alias: "yarn", target: "yarn", args: []string{"configure", "--help"}, visibleGroup: "yarn"},
+		{name: "explicit add", args: []string{"configure", "--alias-uv", "--help"}, visibleGroup: "uv"},
+		{name: "explicit false", args: []string{"configure", "--alias-yarn=false", "--help"}, visibleGroup: "yarn"},
+		{name: "explicit removal", args: []string{"configure", "--remove-alias-bun", "--help"}, visibleGroup: "bun"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resetConfigureCmd(t)
+			configureCmd.SilenceUsage = false
+			t.Setenv(proxyEnabledVar, tt.proxy)
+			home := aliasVisibilityHome(t, tt.alias, tt.target)
+			if tt.unreadable {
+				if err := os.Mkdir(filepath.Join(home, ".bashrc"), 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tt.missingHome {
+				home = ""
+			}
+			t.Setenv("HOME", home)
+			cmd := RootCmd()
+			t.Cleanup(func() { cmd.RemoveCommand(configureCmd, doctorCmd, runCmd) })
+			// These commands are shared by RootCmd calls, so restore presentation state.
+			t.Cleanup(func() {
+				configureCmd.SetOut(nil)
+				configureCmd.SetErr(nil)
+				configureCmd.Flags().VisitAll(func(flag *pflag.Flag) {
+					flag.Hidden = false
+					if flag.Name == "help" {
+						_ = flag.Value.Set("false")
+						flag.Changed = false
+					}
+				})
+			})
+			var output bytes.Buffer
+			cmd.SetOut(&output)
+			cmd.SetErr(&output)
+			configureCmd.SetOut(nil)
+			configureCmd.SetErr(nil)
+			cmd.SetArgs(tt.args)
+			if err := cmd.Execute(); (err != nil) != tt.wantErr {
+				t.Fatalf("Execute() error = %v, want error %v", err, tt.wantErr)
+			}
+			for _, manager := range []string{"bun", "pnpm", "uv", "yarn"} {
+				wantVisible := tt.visibleGroup == "all" || tt.visibleGroup == manager
+				for _, prefix := range []string{"--alias-", "--remove-alias-"} {
+					flag := prefix + manager
+					if strings.Contains(output.String(), flag) != wantVisible {
+						t.Errorf("help visibility for %s = %v, want %v: %s", flag, !wantVisible, wantVisible, output.String())
+					}
+				}
+			}
+			for _, flag := range []string{"--alias-npm", "--alias-pip", "--alias-poetry", "--dd-api-key", "--dd-app-key", "--dd-site", "--scfw-home", "--remove "} {
+				if !strings.Contains(output.String(), flag) {
+					t.Errorf("help hides applicable flag %s: %s", flag, output.String())
+				}
+			}
+		})
+	}
 }
 
 func TestConfigureCmd_MutualExclusivityIsEnforced(t *testing.T) {

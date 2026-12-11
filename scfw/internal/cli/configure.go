@@ -109,6 +109,57 @@ func init() {
 // entirely if it does not already exist.
 var configFiles = []string{".bashrc", ".bash_profile", ".zshrc", ".zprofile"}
 
+// Each configure option manages a whole group, including executable aliases.
+var proxyAliasGroups = map[string][]string{
+	"bun":  {"bun", "bunx"},
+	"pnpm": {"pn", "pnpm", "pnpx", "pnx"},
+	"uv":   {"uv", "uvx"},
+	"yarn": {"yarn"},
+}
+
+// Keep partially configured and invalid groups visible so users can repair or
+// remove them even after disabling proxy mode.
+func hiddenProxyAliases(configured map[string]bool) map[string]bool {
+	hidden := make(map[string]bool)
+	if proxyEnabled() {
+		return hidden
+	}
+	for _, names := range proxyAliasGroups {
+		groupConfigured := false
+		for _, name := range names {
+			groupConfigured = groupConfigured || configured[name]
+		}
+		if !groupConfigured {
+			for _, name := range names {
+				hidden[name] = true
+			}
+		}
+	}
+	return hidden
+}
+
+func updateConfigureFlagVisibility(cmd *cobra.Command) {
+	configured := make(map[string]bool)
+	if home, err := os.UserHomeDir(); err == nil {
+		for _, configFile := range configFiles {
+			aliases, err := readManagedBlock(filepath.Join(home, configFile))
+			if err != nil {
+				continue // Help remains available when shell configuration is unreadable.
+			}
+			for name := range aliases {
+				configured[name] = true
+			}
+		}
+	}
+	hidden := hiddenProxyAliases(configured)
+	for manager, names := range proxyAliasGroups {
+		addFlag := cmd.Flags().Lookup("alias-" + manager)
+		removeFlag := cmd.Flags().Lookup("remove-alias-" + manager)
+		hide := hidden[names[0]] && !addFlag.Changed && !removeFlag.Changed
+		addFlag.Hidden, removeFlag.Hidden = hide, hide
+	}
+}
+
 func runConfigure(cmd *cobra.Command, args []string) error {
 	var errs []error
 

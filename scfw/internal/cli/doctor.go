@@ -91,12 +91,12 @@ func expectedAliasTarget(name string) string {
 	return "scfw run -- " + name
 }
 
-// reportAliases reports whether every alias supported by scfw configure is
-// present in SCFW's managed block, targets SCFW, and lists each shell config
-// that correctly defines it.
+// reportAliases checks aliases for the current mode, including any proxy-only
+// groups already configured, and lists each shell config that defines them.
 func reportAliases(cmd *cobra.Command, home string) error {
 	aliasLocations := make(map[string][]string)
 	invalidAliases := make(map[string][]invalidAlias)
+	configured := make(map[string]bool)
 	var errs []error
 	out := cmd.OutOrStdout()
 	writeReport := func(format string, args ...any) {
@@ -114,6 +114,7 @@ func reportAliases(cmd *cobra.Command, home string) error {
 			continue
 		}
 		for name, target := range aliases {
+			configured[name] = true
 			if target != expectedAliasTarget(name) {
 				invalidAliases[name] = append(invalidAliases[name], invalidAlias{path: path, target: target})
 				continue
@@ -122,7 +123,13 @@ func reportAliases(cmd *cobra.Command, home string) error {
 		}
 	}
 
+	hidden := hiddenProxyAliases(configured)
+	var reportedAliases []string
 	for _, name := range availableAliases {
+		if hidden[name] {
+			continue
+		}
+		reportedAliases = append(reportedAliases, name)
 		locations := aliasLocations[name]
 		invalid := invalidAliases[name]
 		if len(locations) == 0 && len(invalid) == 0 {
@@ -152,7 +159,7 @@ func reportAliases(cmd *cobra.Command, home string) error {
 			errs = append(errs, aliasErr)
 		}
 	}
-	aliasNames := strings.Join(availableAliases, " ")
+	aliasNames := strings.Join(reportedAliases, " ")
 	writeReport(
 		"ℹ️ Run `alias %s` to check which aliases are active in the current terminal. If an alias configured above is not found, reload your terminal.\n",
 		aliasNames,

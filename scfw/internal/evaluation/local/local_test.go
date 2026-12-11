@@ -10,10 +10,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/verifier"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/verifier"
 )
 
 // fakeVerifier is a verifier whose findings and error are fixed at

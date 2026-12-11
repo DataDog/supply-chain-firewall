@@ -18,7 +18,7 @@ builds:
     flags:
       - -trimpath
     ldflags:
-      - '-X github.com/DataDog/supply-chain-firewall/scfw/internal/build.Version={{ .Version }}'
+      - '-X github.com/DataDog/supply-chain-firewall/v4/scfw/internal/build.Version={{ .Version }}'
 
 archives:
   - formats: ["binary"]

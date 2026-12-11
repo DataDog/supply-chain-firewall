@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
 )
 
 // npmGitDependency returns a git+file dependency on a repository built from

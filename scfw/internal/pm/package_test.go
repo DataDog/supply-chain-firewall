@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/common"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/common"
 )
 
 func TestPackageMarshalJSON(t *testing.T) {

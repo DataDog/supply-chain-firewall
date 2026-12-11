@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/common"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/internal/archive"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/common"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/internal/archive"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 func TestCheckoutPackage(t *testing.T) {

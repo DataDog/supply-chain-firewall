@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // The test binary stands in for the scfw executable that hook scripts run.

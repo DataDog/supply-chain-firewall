@@ -9,10 +9,10 @@ import (
 	"context"
 	"fmt"
 
-	npmregistry "github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/npm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/githook"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	npmregistry "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/npm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/githook"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // gitCheckoutPolicy maps a package manager's git checkouts to policy decisions.

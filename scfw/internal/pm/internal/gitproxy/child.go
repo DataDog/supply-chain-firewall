@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // ChildOverrides redirects Git network settings without changing inherited files.

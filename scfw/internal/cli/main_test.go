@@ -10,7 +10,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/githook"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/githook"
 )
 
 // The test binary stands in for the scfw executable that git hook scripts run.

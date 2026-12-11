@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // npmrcSettings mirrors pnpm 10's layers, highest first: command options,

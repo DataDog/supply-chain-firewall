@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // npmrcKeys are the settings pnpm 11 and 12 still read from .npmrc files.

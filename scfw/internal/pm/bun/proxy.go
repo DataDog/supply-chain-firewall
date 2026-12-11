@@ -16,9 +16,9 @@ import (
 
 	"golang.org/x/net/http/httpproxy"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 func (b Bun) UpstreamProxy(command []string) (httpproxy.Config, error) {

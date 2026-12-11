@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 const fakePipFixtureDirEnv = "SCFW_TEST_FAKE_PIP_FIXTURE_DIR"

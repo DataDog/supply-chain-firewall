@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ddapi"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	localevaluation "github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation/local"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ddapi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	localevaluation "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation/local"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 // evaluationModeVar is the environment variable that selects how SCFW

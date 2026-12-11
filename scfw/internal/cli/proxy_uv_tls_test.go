@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/uv"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/uv"
 )
 
 // Independent certificates are essential: httptest's default TLS certificate is

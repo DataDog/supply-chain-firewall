@@ -27,11 +27,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/githook"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/npm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/githook"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/npm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // npmTestRegistry serves lab-pkg@1.0.0 over TLS with its own certificate.

@@ -14,7 +14,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 // Outcome is the decision for a MatchedPolicy, a PackageEvaluationResult, or a

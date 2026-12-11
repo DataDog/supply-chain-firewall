@@ -17,7 +17,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 type remoteProfile struct {

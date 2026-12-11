@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // testPyPIController connects the public ecosystem hook to the CLI evaluator.

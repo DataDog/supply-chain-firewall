@@ -10,8 +10,8 @@ import (
 	"os"
 	"slices"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // berryProxyCommand points Yarn 4 at the proxy through its own variables,

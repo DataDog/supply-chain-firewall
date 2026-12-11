@@ -15,7 +15,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // classicSettings is the configuration Yarn Classic would use for one command

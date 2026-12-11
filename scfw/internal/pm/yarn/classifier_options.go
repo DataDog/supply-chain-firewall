@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"slices"
 
-	npmregistry "github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/npm"
+	npmregistry "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/npm"
 )
 
 // NpmClassifierOptions supplies the configured and scoped registry URLs.

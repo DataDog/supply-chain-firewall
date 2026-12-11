@@ -9,8 +9,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ddapi"
-	localevaluation "github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation/local"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ddapi"
+	localevaluation "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation/local"
 )
 
 // withoutDatadogCredentials clears any ambient Datadog credential environment

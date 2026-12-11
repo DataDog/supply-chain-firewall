@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // noptOptions describes pnpm 10/11's command-selecting nopt parse.

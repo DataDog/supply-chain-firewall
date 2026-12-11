@@ -13,8 +13,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/internal/archive"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/internal/archive"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // observeDownload inspects responses whose URL no tarball pattern matches,

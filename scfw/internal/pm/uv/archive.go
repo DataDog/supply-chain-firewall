@@ -9,7 +9,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
 )
 
 // UV selects its source archive extension before downloading. Response MIME,

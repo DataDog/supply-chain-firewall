@@ -9,7 +9,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // ProxyHandler gates npm tarball downloads during one package-manager run.

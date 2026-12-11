@@ -5,7 +5,7 @@
 
 package poetry
 
-import "github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
+import "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
 
 // PyPIClassifierOptions supplies configured source roots without modifying the project.
 func (poetry Poetry) PyPIClassifierOptions(command []string) (pypi.RequestClassifierOptions, error) {

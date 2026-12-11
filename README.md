@@ -82,10 +82,10 @@ $ sudo install "${scfw_binary}" /usr/local/bin/scfw
 
 #### Through go install
 
-If Go 1.26 or later is installed, install SCFW with `go install`:
+If Go 1.26.5 or later is installed, install SCFW with `go install`:
 
 ```bash
-$ go install github.com/DataDog/supply-chain-firewall/scfw@latest
+$ go install github.com/DataDog/supply-chain-firewall/v4/scfw@latest
 ```
 
 This installs the `scfw` binary to `$(go env GOPATH)/bin`; be sure that directory is on your `PATH`.

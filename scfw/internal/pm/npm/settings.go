@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // npmDiscoveryResult is the configuration npm would use for one command before

@@ -10,7 +10,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // ProxyHandler observes PyPI registry traffic during one package-manager run.

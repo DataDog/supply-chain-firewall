@@ -16,9 +16,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/common"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/internal/archive"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/common"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/internal/archive"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 // pacote clones every git dependency into a temporary directory of npm's cache.

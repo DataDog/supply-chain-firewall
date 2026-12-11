@@ -18,7 +18,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/internal/archive"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/internal/archive"
 )
 
 // inspectTarball reads the package identity from the root package.json of a

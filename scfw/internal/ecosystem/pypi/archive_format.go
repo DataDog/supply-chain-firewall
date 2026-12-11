@@ -15,7 +15,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/internal/archive"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/internal/archive"
 	"github.com/ulikunitz/xz/lzma"
 )
 

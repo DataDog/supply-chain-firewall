@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/common"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/common"
 )
 
 // Package is used as a Set element, so fields must compare by value; PublishDate is

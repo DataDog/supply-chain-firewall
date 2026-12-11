@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 var pipDryRunSkipOptions = []string{"-h", "--help", "--dry-run"}

@@ -14,7 +14,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 var pnpmVersions = map[int]string{10: "10.34.9", 11: "11.28.9", 12: "12.18.0"}

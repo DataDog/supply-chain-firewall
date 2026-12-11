@@ -19,7 +19,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 	"github.com/andybalholm/brotli"
 	"github.com/klauspost/compress/zstd"
 )

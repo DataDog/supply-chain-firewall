@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ddapi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ddapi"
 	"github.com/spf13/cobra"
 )
 

@@ -6,7 +6,7 @@
 package pip
 
 import (
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
 	"net/url"
 )
 

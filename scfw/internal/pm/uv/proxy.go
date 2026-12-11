@@ -16,9 +16,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/gitproxy"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/gitproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 	"github.com/pelletier/go-toml/v2"
 	"golang.org/x/net/http/httpproxy"
 )

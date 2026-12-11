@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/common"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/npm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/common"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/npm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
 )
 
 // Ecosystem aliases the shared identifier for callers of registry operations.

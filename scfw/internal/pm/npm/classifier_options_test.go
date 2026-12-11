@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	npmregistry "github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/npm"
+	npmregistry "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/npm"
 )
 
 func TestNpmClassifierOptionsListsConfiguredRegistries(t *testing.T) {

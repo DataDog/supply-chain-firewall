@@ -11,8 +11,8 @@ package verifier
 import (
 	"context"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 // Verifier verifies packages against a single source of truth about vulnerable

@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 const maxConfigurationBytes = 4 << 20

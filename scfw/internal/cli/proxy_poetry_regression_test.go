@@ -23,7 +23,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 func TestPoetryAutomaticGitFallbackPreservesNativeRouting(t *testing.T) {

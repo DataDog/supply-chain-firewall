@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
 )
 
 func TestUVArchiveSelectionUsesOriginalExtension(t *testing.T) {

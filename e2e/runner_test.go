@@ -249,7 +249,7 @@ func preflight(in inputs) (fileEvidence, error) {
 			trimpath = true
 		}
 	}
-	if info.Path != "github.com/DataDog/supply-chain-firewall/scfw" || !trimpath {
+	if info.Path != "github.com/DataDog/supply-chain-firewall/v4/scfw" || !trimpath {
 		return fileEvidence{}, fmt.Errorf("supply the SCFW GoReleaser artifact with release build settings")
 	}
 	root := filepath.Join(in.Output, "preflight")

@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 	"github.com/pelletier/go-toml/v2"
 )
 

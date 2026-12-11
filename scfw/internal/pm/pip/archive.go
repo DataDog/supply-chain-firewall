@@ -11,8 +11,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 // pip 26.1 fixed ZIP-signature precedence (pypa/pip#13870). Older pip versions

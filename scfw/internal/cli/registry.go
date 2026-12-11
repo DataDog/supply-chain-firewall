@@ -10,17 +10,17 @@ import (
 	"net/http"
 	"slices"
 
-	npmregistry "github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/npm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem/pypi"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/bun"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/npm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/pip"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/pnpm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/poetry"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/uv"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/yarn"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	npmregistry "github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/npm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem/pypi"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/bun"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/npm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/pip"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/pnpm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/poetry"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/uv"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/yarn"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 type PackageManagerFactory struct {

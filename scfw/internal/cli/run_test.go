@@ -14,8 +14,8 @@ import (
 	gogit "github.com/go-git/go-git/v5"
 	gitconfig "github.com/go-git/go-git/v5/config"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/poetry"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/poetry"
 )
 
 func TestDiscoverGitMetadataUsesPackageManagerProjectDirectory(t *testing.T) {

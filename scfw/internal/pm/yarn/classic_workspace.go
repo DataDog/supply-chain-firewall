@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // classicWorkspace resolves `yarn workspace <name> <command...>`. Yarn runs

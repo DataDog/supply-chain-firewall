@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 type proxyEvaluatorFunc func(context.Context, bool, *pm.Set[pm.Package]) (evaluation.ScfwPolicyEvaluationReport, error)

@@ -16,13 +16,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/verifier"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/verifier/age"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/verifier/ddmalware"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/verifier/list"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/verifier/osv"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/verifier"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/verifier/age"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/verifier/ddmalware"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/verifier/list"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/verifier/osv"
 )
 
 // maxConcurrentVerifications bounds the number of concurrent verifier calls.

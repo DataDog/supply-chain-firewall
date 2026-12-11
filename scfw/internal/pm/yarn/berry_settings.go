@@ -16,7 +16,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/nodeproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/nodeproxy"
 )
 
 // berrySettings is the configuration Yarn 4 would use for one command before

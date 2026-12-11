@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/ecosystem"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/ecosystem"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 func TestRewriteRelativePath(t *testing.T) {

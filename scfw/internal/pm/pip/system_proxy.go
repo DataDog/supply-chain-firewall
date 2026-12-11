@@ -8,7 +8,7 @@ package pip
 import (
 	"net/url"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/pythonproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/pythonproxy"
 )
 
 type systemProxySettings struct {

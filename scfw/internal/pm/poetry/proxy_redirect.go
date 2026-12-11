@@ -13,7 +13,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 const poetryRedirectDiagnostic = "Poetry/Requests cannot preserve its original proxy/TLS context across this redirect with process-only overrides; use consistent NO_PROXY/no_proxy and TLS settings for the redirect chain"

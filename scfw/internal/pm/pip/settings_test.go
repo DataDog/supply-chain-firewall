@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 // No interpreter exists in this fixture. Discovering settings must only read

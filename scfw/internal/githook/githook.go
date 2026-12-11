@@ -20,7 +20,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 // Checkout is a working tree Git has just checked out.

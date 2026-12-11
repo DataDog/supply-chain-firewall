@@ -28,7 +28,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
 )
 
 // yarnGenerations are the Yarn releases the archive cases run against. Yarn 4

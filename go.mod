@@ -1,4 +1,4 @@
-module github.com/DataDog/supply-chain-firewall
+module github.com/DataDog/supply-chain-firewall/v4
 
 go 1.26.5
 

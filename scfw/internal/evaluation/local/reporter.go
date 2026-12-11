@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/evaluation"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/home"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/evaluation"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/home"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm"
 )
 
 const (

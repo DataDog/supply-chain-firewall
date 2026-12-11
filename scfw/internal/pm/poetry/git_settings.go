@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/pm/internal/gitproxy"
-	"github.com/DataDog/supply-chain-firewall/scfw/internal/proxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/pm/internal/gitproxy"
+	"github.com/DataDog/supply-chain-firewall/v4/scfw/internal/proxy"
 )
 
 const poetryNativeGitClient = "native-git"

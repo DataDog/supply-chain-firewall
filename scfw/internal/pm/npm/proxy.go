@@ -242,9 +242,12 @@ func withoutNoproxyOptions(command []string) []string {
 func proxyEnvironmentOverrides(environ []string, config proxy.ClientConfig, caPEM string) map[string]string {
 	canonical := config.EnvironmentOverrides()
 	maps.Copy(canonical, map[string]string{
-		"npm_config_proxy": config.URL, "npm_config_https_proxy": config.URL,
+		// npm's URL-typed config adds a trailing slash in lifecycle exports.
+		"npm_config_proxy": config.URL + "/", "npm_config_https_proxy": config.URL + "/",
 		"npm_config_noproxy": npmNoProxySentinel,
-		"npm_config_cafile":  config.CACertificatePath, "npm_config_ca": caPEM,
+		// npm trims PEM whitespace when it exports config to lifecycle scripts.
+		// Use that same representation so nested SCFW recognizes its own CA.
+		"npm_config_cafile": config.CACertificatePath, "npm_config_ca": strings.TrimSpace(caPEM),
 		"NODE_EXTRA_CA_CERTS": config.CACertificatePath,
 	})
 	overrides := maps.Clone(canonical)

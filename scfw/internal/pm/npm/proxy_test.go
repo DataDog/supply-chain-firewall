@@ -518,10 +518,10 @@ func TestNpmCommandFailureIsPreserved(t *testing.T) {
 
 func TestProxyEnvironmentOverrides(t *testing.T) {
 	config := proxy.ClientConfig{URL: "http://127.0.0.1:9", CACertificatePath: "/run/ca.pem"}
-	got := proxyEnvironmentOverrides(nil, config, "PEM")
+	got := proxyEnvironmentOverrides(nil, config, "PEM\n")
 	want := map[string]string{
 		"HTTP_PROXY": config.URL, "http_proxy": config.URL, "HTTPS_PROXY": config.URL, "https_proxy": config.URL,
-		"ALL_PROXY": config.URL, "all_proxy": config.URL, "npm_config_proxy": config.URL, "npm_config_https_proxy": config.URL,
+		"ALL_PROXY": config.URL, "all_proxy": config.URL, "npm_config_proxy": config.URL + "/", "npm_config_https_proxy": config.URL + "/",
 		"NO_PROXY": "", "no_proxy": "", "npm_config_noproxy": "scfw.invalid",
 		"npm_config_cafile": "/run/ca.pem", "NODE_EXTRA_CA_CERTS": "/run/ca.pem",
 		"npm_config_ca": "PEM",
@@ -539,7 +539,7 @@ func TestProxyEnvironmentOverridesCoverExistingVariants(t *testing.T) {
 	}
 	got := proxyEnvironmentOverrides(environ, config, "PEM")
 	for key, value := range map[string]string{
-		"NPM_CONFIG_HTTPS_PROXY": config.URL, "npm_config_https-proxy": config.URL, "Npm_Config_Noproxy": "scfw.invalid",
+		"NPM_CONFIG_HTTPS_PROXY": config.URL + "/", "npm_config_https-proxy": config.URL + "/", "Npm_Config_Noproxy": "scfw.invalid",
 		"No_Proxy": "", "NPM_CONFIG_CA": "PEM", "Https_Proxy": config.URL,
 	} {
 		if actual, found := got[key]; !found || actual != value {

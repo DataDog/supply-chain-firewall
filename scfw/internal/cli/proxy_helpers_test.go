@@ -40,6 +40,7 @@ type upstreamProxyOptions struct {
 	credentials    string
 	tls            *tls.Config
 	connectAddress string
+	resolveAddress func(string) string
 	hits           *atomic.Int32
 }
 
@@ -189,7 +190,7 @@ func pypiSdistArchive(t *testing.T, format string, files ...string) []byte {
 	return buffer.Bytes()
 }
 
-func proxyTLSIdentity(t *testing.T) (tls.Certificate, []byte, []byte) {
+func proxyTLSIdentity(t *testing.T, hostnames ...string) (tls.Certificate, []byte, []byte) {
 	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -200,6 +201,7 @@ func proxyTLSIdentity(t *testing.T) (tls.Certificate, []byte, []byte) {
 		t.Fatal(err)
 	}
 	template := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "SCFW TLS fixture"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth}, IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")}, DNSNames: []string{"localhost"}}
+	template.DNSNames = append(template.DNSNames, hostnames...)
 	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
 	if err != nil {
 		t.Fatal(err)
@@ -252,6 +254,9 @@ func proxyTestUpstream(t *testing.T, options upstreamProxyOptions) *httptest.Ser
 			address := r.Host
 			if options.connectAddress != "" {
 				address = options.connectAddress
+			}
+			if options.resolveAddress != nil {
+				address = options.resolveAddress(address)
 			}
 			upstream, err := net.DialTimeout("tcp", address, time.Second)
 			if err != nil {

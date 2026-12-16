@@ -102,6 +102,10 @@ func validateRunArgs(cmd *cobra.Command, args []string) error {
 func runFirewall(cmd *cobra.Command, args []string) error {
 	// Suppress usage for errors from here on, but not for validateRunArgs.
 	cmd.SilenceUsage = true
+	cmdArgs := args[cmd.ArgsLenAtDash():]
+	if err := restoreNestedInvocation(cmd.Context(), cmdArgs); err != nil {
+		return fmt.Errorf("scfw run: %w", err)
+	}
 
 	if err := resolveOnWarning(); err != nil {
 		return fmt.Errorf("scfw run: %w", err)
@@ -119,7 +123,6 @@ func runFirewall(cmd *cobra.Command, args []string) error {
 
 	isInteractive := term.IsTerminal(int(os.Stdin.Fd()))
 
-	cmdArgs := args[cmd.ArgsLenAtDash():]
 	packageManagerName := filepath.Base(cmdArgs[0])
 	slog.Debug("preparing package manager command", "package_manager", packageManagerName, "command", redactCommandArguments(cmdArgs))
 

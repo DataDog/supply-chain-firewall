@@ -157,6 +157,10 @@ func (npm Npm) ProxyCommand(_ context.Context, command []string, config proxy.Cl
 		"--cafile="+config.CACertificatePath, "--ca="+string(pem),
 	)
 	args = append(args, tail...)
+	settings, err := npm.settings(command)
+	if err != nil {
+		return proxy.CommandSpec{}, err
+	}
 	overrides := proxyEnvironmentOverrides(os.Environ(), config, string(pem))
 	// Lifecycle scripts ignore the proxy variables unless NODE_USE_ENV_PROXY is
 	// set, so they may still connect directly and need the user's own CAs.
@@ -177,6 +181,7 @@ func (npm Npm) ProxyCommand(_ context.Context, command []string, config proxy.Cl
 	}
 	return proxy.CommandSpec{
 		Executable: npm.Executable(), Args: args, EnvOverrides: overrides, EnvRemovals: []string{"GIT_SSL_NO_VERIFY"},
+		EnvRestoreOverrides: settings.RestoreEnv,
 	}, nil
 }
 

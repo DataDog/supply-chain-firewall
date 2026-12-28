@@ -118,3 +118,36 @@ func TestRestoreEnvironmentRejectsInvalidOrStaleContext(t *testing.T) {
 		}
 	})
 }
+
+func TestRestoreEnvironmentUsesCommandBaseline(t *testing.T) {
+	for _, original := range [][]string{nil, {"SETTING=environment"}, {"SETTING=injected"}, {"SETTING="}} {
+		config := ClientConfig{CACertificatePath: filepath.Join(t.TempDir(), "ca.pem")}
+		spec := CommandSpec{
+			EnvOverrides:        map[string]string{"SETTING": "injected"},
+			EnvRestoreOverrides: map[string]string{"SETTING": "command-option"},
+		}
+		child, err := childEnvironment(original, spec, config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values := environmentValues(child)
+		if values["SETTING"] != "injected" {
+			t.Fatal("restoration baseline changed the proxied command environment")
+		}
+		restored, err := RestoreEnvironment(child)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := environmentValues(restored); !reflect.DeepEqual(got, spec.EnvRestoreOverrides) {
+			t.Fatalf("restored %v, want command baseline", got)
+		}
+		values["SETTING"] = "script-change"
+		restored, err = RestoreEnvironment(environmentList(values))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if environmentValues(restored)["SETTING"] != "script-change" {
+			t.Fatal("command baseline overwrote a lifecycle script's change")
+		}
+	}
+}

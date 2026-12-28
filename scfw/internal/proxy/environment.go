@@ -61,6 +61,9 @@ func childEnvironment(environ []string, spec CommandSpec, config ClientConfig) (
 	maps.Copy(after, spec.EnvOverrides)
 	path := filepath.Join(filepath.Dir(config.CACertificatePath), "environment.json")
 	after[invocationEnvironmentVar] = path
+	// The adapter may know settings the command would export from its flags
+	// or configuration files, even though they were absent from environ.
+	maps.Copy(before, spec.EnvRestoreOverrides)
 	record := invocationEnvironment{Version: 1, Changes: map[string]environmentChange{}}
 	for key := range before {
 		if old, newValue := lookupEnvironment(before, key), lookupEnvironment(after, key); old != newValue {

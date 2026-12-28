@@ -31,6 +31,10 @@ type CommandSpec struct {
 	// EnvRemovals unsets child-only variables whose presence has meaning even
 	// when their value is empty. Overrides are applied after these removals.
 	EnvRemovals []string
+	// EnvRestoreOverrides supplies values the original command would export to
+	// descendants (for example, settings supplied as flags). These affect only
+	// the restoration snapshot, never the environment of the proxied command.
+	EnvRestoreOverrides map[string]string
 }
 
 // CommandConfigurer is implemented by adapters which configure commands to use

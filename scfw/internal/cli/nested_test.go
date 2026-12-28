@@ -67,20 +67,42 @@ func TestNestedNpmInvocationsEvaluateAndReportIndependently(t *testing.T) {
 		t.Skip("npm required")
 	}
 	for _, test := range []struct {
-		name, outcome       string
-		depth               int
-		upstream, untrusted bool
+		name, outcome, caOption                                  string
+		depth                                                    int
+		upstream, proxyOption, bypass, conflictingEnv, untrusted bool
 	}{
 		{name: "preinstall through npm run", outcome: "ALLOW", depth: 2},
 		{name: "three levels", outcome: "ALLOW", depth: 3},
 		{name: "nested policy block", outcome: "BLOCK", depth: 2},
 		{name: "corporate upstream preserved", outcome: "ALLOW", depth: 2, upstream: true},
+		{name: "outer CLI proxy preserved", outcome: "ALLOW", depth: 2, upstream: true, proxyOption: true},
+		{name: "outer CLI proxy bypass list preserved", outcome: "ALLOW", depth: 2, upstream: true, proxyOption: true, bypass: true},
+		{name: "outer CLI cafile preserved", outcome: "ALLOW", depth: 2, caOption: "cafile"},
+		{name: "outer CLI inline CA through three levels", outcome: "ALLOW", depth: 3, caOption: "ca"},
+		{name: "outer CLI settings override environment", outcome: "ALLOW", depth: 2, upstream: true, proxyOption: true, caOption: "cafile", conflictingEnv: true},
 		{name: "untrusted API remains rejected", outcome: "ALLOW", depth: 2, untrusted: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			registry := startNpmRegistry(t)
 			dir := newNpmTestProject(t, registry, "")
-			npmrc := "registry=" + registry.URL + "/\ncafile=" + registry.CAPath + "\n"
+			npmrc := "registry=" + registry.URL + "/\n"
+			args := []string{"install"}
+			switch test.caOption {
+			case "cafile":
+				args = append(args, "--cafile="+registry.CAPath)
+			case "ca":
+				args = append(args, "--ca="+registry.CAPEM)
+			default:
+				npmrc += "cafile=" + registry.CAPath + "\n"
+			}
+			if test.bypass {
+				args = append(args, "--noproxy=unrelated.test", "--noproxy=localhost")
+			}
+			if test.conflictingEnv {
+				_, unrelatedCA, _ := proxyTLSIdentity(t)
+				t.Setenv("npm_config_cafile", writeProxyTLSFile(t, unrelatedCA))
+				t.Setenv("npm_config_https_proxy", "http://127.0.0.1:1")
+			}
 			writeNpmProject(t, dir, `{"name":"outer","version":"1.0.0","scripts":{"preinstall":"npm run nested","nested":"node check-proxy.js && npm install --prefix child"}}`, npmrc)
 			if err := os.WriteFile(filepath.Join(dir, "check-proxy.js"), []byte(checkProxy), 0600); err != nil {
 				t.Fatal(err)
@@ -137,7 +159,12 @@ func TestNestedNpmInvocationsEvaluateAndReportIndependently(t *testing.T) {
 						return address
 					},
 				})
-				t.Setenv("HTTPS_PROXY", strings.Replace(upstream.URL, "http://", "http://user:password@", 1))
+				upstreamURL := strings.Replace(upstream.URL, "http://", "http://user:password@", 1)
+				if test.proxyOption {
+					args = append(args, "--https-proxy="+upstreamURL)
+				} else {
+					t.Setenv("HTTPS_PROXY", upstreamURL)
+				}
 			}
 			bin := t.TempDir()
 			if err := os.WriteFile(filepath.Join(bin, "npm"), []byte(wrapper), 0700); err != nil {
@@ -160,7 +187,7 @@ func TestNestedNpmInvocationsEvaluateAndReportIndependently(t *testing.T) {
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 			defer cancel()
-			command := exec.CommandContext(ctx, filepath.Join(bin, "npm"), "install")
+			command := exec.CommandContext(ctx, filepath.Join(bin, "npm"), args...)
 			output, err := command.CombinedOutput()
 			if (err != nil) != (test.outcome == "BLOCK") {
 				t.Fatalf("npm: %v\n%s", err, output)
@@ -175,7 +202,16 @@ func TestNestedNpmInvocationsEvaluateAndReportIndependently(t *testing.T) {
 			if strings.Contains(string(output), "certificate signed by unknown authority") != test.untrusted {
 				t.Fatalf("unexpected TLS verification result:\n%s", output)
 			}
-			if test.upstream && apiTunnels.Load() == 0 {
+			if test.upstream && !test.bypass && upstreamHits.Load() == 0 {
+				t.Fatalf("nested registry requests bypassed the original corporate proxy:\n%s", output)
+			}
+			if test.bypass && upstreamHits.Load() != 0 {
+				t.Fatal("nested registry requests ignored the outer CLI bypass list")
+			}
+			if test.proxyOption && apiTunnels.Load() != 0 {
+				t.Fatal("npm's CLI proxy setting changed Datadog API routing")
+			}
+			if test.upstream && !test.proxyOption && apiTunnels.Load() == 0 {
 				t.Fatalf("Datadog API bypassed original corporate proxy:\n%s", output)
 			}
 			if test.outcome == "BLOCK" && registry.TarballHits.Load() != 0 {

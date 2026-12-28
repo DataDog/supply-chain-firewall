@@ -68,6 +68,8 @@ func TestSettingsFromEnvironmentAndOptions(t *testing.T) {
 			https: "http://dash:1", http: "http://dash:1", strictSSL: true},
 		{name: "empty environment value is ignored", env: [][2]string{{"npm_config_https_proxy", ""}, {"HTTPS_PROXY", "http://corp:1"}},
 			https: "http://corp:1", http: "http://corp:1", strictSSL: true},
+		{name: "lifecycle noproxy array", env: [][2]string{{"npm_config_noproxy", "a.test\n\nb.test"}},
+			noProxyParts: "a.test,b.test", strictSSL: true},
 		{name: "noproxy union", env: [][2]string{{"npm_config_noproxy", "a.test"}, {"NO_PROXY", "b.test"}},
 			noProxyParts: "a.test,b.test", strictSSL: true},
 		{name: "env no_proxy fallback", env: [][2]string{{"no_proxy", "b.test"}}, noProxyParts: "b.test", strictSSL: true},

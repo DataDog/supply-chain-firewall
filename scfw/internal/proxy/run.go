@@ -31,6 +31,10 @@ type CommandSpec struct {
 	// EnvRemovals unsets child-only variables whose presence has meaning even
 	// when their value is empty. Overrides are applied after these removals.
 	EnvRemovals []string
+	// EnvRestoreOverrides supplies values the original command would export to
+	// descendants (for example, settings supplied as flags). These affect only
+	// the restoration snapshot, never the environment of the proxied command.
+	EnvRestoreOverrides map[string]string
 }
 
 // CommandConfigurer is implemented by adapters which configure commands to use
@@ -90,18 +94,10 @@ func Run(ctx context.Context, options Options, command []string, configurer Comm
 	}
 
 	child := exec.CommandContext(ctx, spec.Executable, spec.Args...)
-	environment := os.Environ()
-	if len(spec.EnvRemovals) > 0 {
-		filtered := make([]string, 0, len(environment))
-		for _, entry := range environment {
-			key, _, _ := strings.Cut(entry, "=")
-			if !slices.Contains(spec.EnvRemovals, key) {
-				filtered = append(filtered, entry)
-			}
-		}
-		environment = filtered
+	child.Env, err = childEnvironment(os.Environ(), spec, config)
+	if err != nil {
+		return nil, err
 	}
-	child.Env = applyEnvironmentOverrides(environment, spec.EnvOverrides)
 	child.Stdin, child.Stdout, child.Stderr = os.Stdin, os.Stdout, os.Stderr
 	// Terminal jobs retain the shell's foreground group for Ctrl-Z and fg.
 	// Other runs use an isolated group to also cancel build/VCS descendants.

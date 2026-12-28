@@ -518,10 +518,10 @@ func TestNpmCommandFailureIsPreserved(t *testing.T) {
 
 func TestProxyEnvironmentOverrides(t *testing.T) {
 	config := proxy.ClientConfig{URL: "http://127.0.0.1:9", CACertificatePath: "/run/ca.pem"}
-	got := proxyEnvironmentOverrides(nil, config, "PEM")
+	got := proxyEnvironmentOverrides(nil, config, "PEM\n")
 	want := map[string]string{
 		"HTTP_PROXY": config.URL, "http_proxy": config.URL, "HTTPS_PROXY": config.URL, "https_proxy": config.URL,
-		"ALL_PROXY": config.URL, "all_proxy": config.URL, "npm_config_proxy": config.URL, "npm_config_https_proxy": config.URL,
+		"ALL_PROXY": config.URL, "all_proxy": config.URL, "npm_config_proxy": config.URL + "/", "npm_config_https_proxy": config.URL + "/",
 		"NO_PROXY": "", "no_proxy": "", "npm_config_noproxy": "scfw.invalid",
 		"npm_config_cafile": "/run/ca.pem", "NODE_EXTRA_CA_CERTS": "/run/ca.pem",
 		"npm_config_ca": "PEM",
@@ -539,7 +539,7 @@ func TestProxyEnvironmentOverridesCoverExistingVariants(t *testing.T) {
 	}
 	got := proxyEnvironmentOverrides(environ, config, "PEM")
 	for key, value := range map[string]string{
-		"NPM_CONFIG_HTTPS_PROXY": config.URL, "npm_config_https-proxy": config.URL, "Npm_Config_Noproxy": "scfw.invalid",
+		"NPM_CONFIG_HTTPS_PROXY": config.URL + "/", "npm_config_https-proxy": config.URL + "/", "Npm_Config_Noproxy": "scfw.invalid",
 		"No_Proxy": "", "NPM_CONFIG_CA": "PEM", "Https_Proxy": config.URL,
 	} {
 		if actual, found := got[key]; !found || actual != value {
@@ -601,5 +601,79 @@ func TestProxyCommandRoutesGitThroughGitClient(t *testing.T) {
 	}
 	if !slices.Contains(spec.EnvRemovals, "GIT_SSL_NO_VERIFY") {
 		t.Fatalf("EnvRemovals = %v, want GIT_SSL_NO_VERIFY", spec.EnvRemovals)
+	}
+}
+
+func TestProxyCommandPreservesInheritedSettings(t *testing.T) {
+	fileSettings := readNpmFixture(t, "inherited.npmrc")
+	for _, test := range []struct {
+		name         string
+		env          [][2]string
+		args         []string
+		want         map[string]string
+		npx          bool
+		fileSettings bool
+	}{
+		{
+			name: "configuration files exported to lifecycle scripts", fileSettings: true,
+			want: map[string]string{
+				"npm_config_proxy": "http://file-proxy:3128", "npm_config_https_proxy": "http://file-https:3128",
+				"npm_config_cafile": "/registry/roots.pem", "npm_config_ca": "first\n\nsecond",
+				"npm_config_noproxy": "a.test\n\nb.test",
+			},
+		},
+		{
+			name: "CLI overrides every proxy spelling",
+			env: [][2]string{
+				{"npm_config_https_proxy", "http://environment:3128"},
+				{"NPM_CONFIG_HTTPS_PROXY", "http://uppercase:3128"},
+				{"npm_config_https-proxy", "http://dashed:3128"},
+			},
+			args: []string{"install", "--https-proxy=http://outer:3128"},
+			want: map[string]string{
+				"npm_config_https_proxy": "http://outer:3128", "NPM_CONFIG_HTTPS_PROXY": "http://outer:3128",
+				"npm_config_https-proxy": "http://outer:3128",
+			},
+		},
+		{
+			name: "CA arrays and bypass flags",
+			args: []string{"install", "--ca=first", "--ca=second", "--noproxy=a.test", "--noproxy=b.test"},
+			want: map[string]string{"npm_config_ca": "first\n\nsecond", "npm_config_noproxy": "a.test\n\nb.test"},
+		},
+		{
+			name: "explicit clearing of inherited settings",
+			env:  [][2]string{{"npm_config_proxy", "http://environment:3128"}, {"npm_config_ca", "environment-ca"}},
+			args: []string{"install", "--proxy=false", "--ca=null"},
+			want: map[string]string{"npm_config_proxy": "", "npm_config_ca": ""},
+		},
+		{
+			name: "npx ignores the executed command's flags", npx: true,
+			args: []string{"--https-proxy=http://outer:3128", "tool", "--https-proxy=http://tool:3128", "--cafile=tool.pem"},
+			want: map[string]string{"npm_config_https_proxy": "http://outer:3128"},
+		},
+		{
+			name: "standard proxy variables remain standard",
+			env:  [][2]string{{"HTTPS_PROXY", "http://environment:3128"}, {"NO_PROXY", "internal.test"}},
+			want: map[string]string{},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			config, _ := testClientConfig(t)
+			manager := isolatedNpm(t)
+			if test.fileSettings {
+				writeNpmFixture(t, ".npmrc", fileSettings)
+			}
+			manager.npx = test.npx
+			for _, entry := range test.env {
+				t.Setenv(entry[0], entry[1])
+			}
+			spec, err := manager.ProxyCommand(context.Background(), test.args, config)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !maps.Equal(spec.EnvRestoreOverrides, test.want) {
+				t.Fatalf("restoration baseline = %v, want %v", spec.EnvRestoreOverrides, test.want)
+			}
+		})
 	}
 }

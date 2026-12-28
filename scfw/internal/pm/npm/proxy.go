@@ -157,6 +157,10 @@ func (npm Npm) ProxyCommand(_ context.Context, command []string, config proxy.Cl
 		"--cafile="+config.CACertificatePath, "--ca="+string(pem),
 	)
 	args = append(args, tail...)
+	settings, err := npm.settings(command)
+	if err != nil {
+		return proxy.CommandSpec{}, err
+	}
 	overrides := proxyEnvironmentOverrides(os.Environ(), config, string(pem))
 	// Lifecycle scripts ignore the proxy variables unless NODE_USE_ENV_PROXY is
 	// set, so they may still connect directly and need the user's own CAs.
@@ -177,6 +181,7 @@ func (npm Npm) ProxyCommand(_ context.Context, command []string, config proxy.Cl
 	}
 	return proxy.CommandSpec{
 		Executable: npm.Executable(), Args: args, EnvOverrides: overrides, EnvRemovals: []string{"GIT_SSL_NO_VERIFY"},
+		EnvRestoreOverrides: settings.RestoreEnv,
 	}, nil
 }
 
@@ -242,9 +247,12 @@ func withoutNoproxyOptions(command []string) []string {
 func proxyEnvironmentOverrides(environ []string, config proxy.ClientConfig, caPEM string) map[string]string {
 	canonical := config.EnvironmentOverrides()
 	maps.Copy(canonical, map[string]string{
-		"npm_config_proxy": config.URL, "npm_config_https_proxy": config.URL,
+		// npm's URL-typed config adds a trailing slash in lifecycle exports.
+		"npm_config_proxy": config.URL + "/", "npm_config_https_proxy": config.URL + "/",
 		"npm_config_noproxy": npmNoProxySentinel,
-		"npm_config_cafile":  config.CACertificatePath, "npm_config_ca": caPEM,
+		// npm trims PEM whitespace when it exports config to lifecycle scripts.
+		// Use that same representation so nested SCFW recognizes its own CA.
+		"npm_config_cafile": config.CACertificatePath, "npm_config_ca": strings.TrimSpace(caPEM),
 		"NODE_EXTRA_CA_CERTS": config.CACertificatePath,
 	})
 	overrides := maps.Clone(canonical)

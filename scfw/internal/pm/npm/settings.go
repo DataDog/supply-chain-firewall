@@ -33,6 +33,9 @@ type npmDiscoveryResult struct {
 	CA         []string
 	StrictSSL  bool
 	Registries []string
+	// RestoreEnv contains the npm settings lifecycle scripts would inherit
+	// before SCFW replaces them with its invocation proxy and CA.
+	RestoreEnv map[string]string
 }
 
 // npmConfig maps an npm configuration key to its values within one layer; a
@@ -56,8 +59,16 @@ func (npm Npm) settings(args []string) (npmDiscoveryResult, error) {
 			if values, found := layer[key]; found {
 				var set []string
 				for _, value := range values {
-					if value != "null" {
-						set = append(set, value)
+					// npm serializes list settings into lifecycle environments
+					// with double newlines, then splits them again on discovery.
+					entries := []string{value}
+					if key == "ca" || key == "noproxy" {
+						entries = strings.Split(strings.TrimSpace(value), "\n\n")
+					}
+					for _, entry := range entries {
+						if entry != "null" {
+							set = append(set, entry)
+						}
 					}
 				}
 				return set
@@ -92,6 +103,34 @@ func (npm Npm) settings(args []string) (npmDiscoveryResult, error) {
 		noProxy += "," + agent["no_proxy"]
 	}
 	result.NoProxy = noProxy
+
+	// npm exports non-default configuration to lifecycle scripts. Preserve
+	// each setting separately: flattening the selected proxy or merging the
+	// environment's no_proxy here would change npm's inheritance precedence.
+	result.RestoreEnv = map[string]string{}
+	for _, key := range []string{"proxy", "https-proxy", "noproxy", "cafile", "ca"} {
+		for _, layer := range layers {
+			if _, found := layer[key]; !found {
+				continue
+			}
+			value := scalar(key)
+			switch key {
+			case "ca", "noproxy":
+				value = strings.TrimSpace(strings.Join(get(key), "\n\n"))
+			case "cafile":
+				value = result.CAFile
+			case "proxy":
+				if value == "false" {
+					value = ""
+				}
+			}
+			result.RestoreEnv["npm_config_"+strings.ReplaceAll(key, "-", "_")] = value
+			break
+		}
+	}
+	// npm versions differ in which environment spelling wins. Restore the
+	// effective value in every variant SCFW replaces, including CLI overrides.
+	result.RestoreEnv = nodeproxy.OverrideVariants(environ, result.RestoreEnv)
 
 	result.Registries = []string{firstNonEmpty(scalar("registry"), "https://registry.npmjs.org/")}
 	var scopes []string
